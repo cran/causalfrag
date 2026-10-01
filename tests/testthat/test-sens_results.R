@@ -60,8 +60,7 @@ test_that("print.sens_results runs without error", {
     design = "regression", treatment = "treat", outcome = "y",
     frameworks = "evalue",
     results = list(evalue = list(evalue = 2.1, evalue_lower = 1.5)),
-    fragility = "stable",
     narrative = "The analysis showed robust conclusions."
   )
-  expect_output(print(res), regexp = "EVALUE|Sensitivity|causalfrag")
+  expect_output(print(res), regexp = "E-VALUE|E-value")
 })

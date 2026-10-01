@@ -180,7 +180,29 @@ generate_report <- function(x,
     "> ", x$narrative %||% "[Run interpret_sensitivity() first]"
   )
 
-  # --- CFI section ---
+  # --- Crosswalk section ---
+  if (!is.null(x$crosswalk)) {
+    cw <- x$crosswalk
+    sections$crosswalk <- paste0(
+      "## Shared-Information Statistics (OLS Crosswalk)\n\n",
+      "| Statistic | Value |\n|---|---|\n",
+      "| |t| (residual df) | ", round(abs(cw$t), 4), " (", cw$df, ") |\n",
+      "| Partial correlation r | ", round(cw$r, 4), " |\n",
+      "| Robustness Value (point) | ", round(cw$rv, 4), " |\n",
+      "| Robustness Value (inference) | ", round(cw$rv_alpha, 4), " |\n",
+      "| Conditional ITCV | ", round(cw$itcv, 4), " |\n",
+      "| RIR | ", round(cw$rir_pct, 1), "% |\n\n",
+      "> These statistics are all functions of the same |t| and residual ",
+      "degrees of freedom. Their agreement is largely fixed by construction ",
+      "and should not be described as independent corroboration.",
+      if (isTRUE(cw$boundary_band)) paste0(
+        " The estimate lies in the boundary band in which ITCV and RIR are ",
+        "positive while the inference Robustness Value is still zero.") else "",
+      "\n"
+    )
+  }
+
+  # --- CFI section (deprecated; shown only if computed explicitly) ---
   if (!is.null(x$cfi)) {
     cfi <- x$cfi
     comp_rows <- paste(sapply(names(cfi$components), function(nm) {

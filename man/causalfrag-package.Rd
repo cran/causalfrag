@@ -4,37 +4,37 @@
 \name{causalfrag-package}
 \alias{causalfrag-package}
 \alias{causalfrag}
-\title{causalfrag: A Cross-Framework Causal Fragility Index for Sensitivity Analysis}
+\title{causalfrag: Cross-Framework Sensitivity Analysis with an OLS Crosswalk}
 \description{
-\pkg{causalfrag} provides a unified workflow for running, classifying,
-visualizing, and interpreting sensitivity analyses for unmeasured
-confounding across multiple causal frameworks.
+\pkg{causalfrag} runs, classifies, interprets and reports sensitivity
+analyses for unmeasured confounding across several frameworks.
 
-The core contribution is the \strong{Causal Fragility Index (CFI)}: a
-single 0--100 composite score that integrates sensitivity evidence across
-frameworks into one interpretable measure of robustness.
+Its central reporting tool is [crosswalk()]. Under ordinary least squares
+with model-based standard errors, the point and inference Robustness
+Values, the conditional ITCV and RIR are all functions of the focal
+\eqn{|t|} and residual degrees of freedom, so their agreement is largely
+fixed by construction. `crosswalk()` reports them together with that
+dependence made explicit, and flags the narrow boundary band in which ITCV
+and RIR are positive while the inference Robustness Value is still zero.
 }
 \section{Main workflow}{
 
 ```r
-fit    <- lm(outcome ~ treatment + covariates, data = mydata)
-res    <- run_sensitivity(fit, treatment = "treatment", data = mydata)
-res    <- flag_fragility(res)   # also computes CFI automatically
-print(res)                      # shows CFI score + component breakdown
-print_cfi(res)                  # dedicated CFI display
-generate_report(res)            # full structured report
+fit <- lm(outcome ~ treatment + covariates, data = mydata)
+crosswalk(fit, treatment = "treatment")       # shared-information audit
+res <- run_sensitivity(fit, treatment = "treatment", data = mydata)
+res <- flag_fragility(res)                    # per-framework classification
+print(res)
+generate_report(res)
 ```
 }
 
-\section{Causal Fragility Index (CFI)}{
+\section{Deprecated}{
 
-The CFI combines evidence from up to four sensitivity components:
-\itemize{
-  \item \strong{RV} (point): Robustness Value for point-estimate nullification
-  \item \strong{RV} (significance): Robustness Value for statistical significance
-  \item \strong{E-value}: Risk-ratio style confounding strength
-  \item \strong{Pct bias}: Percent bias needed to invalidate (ITCV)
-}
+The Causal Fragility Index ([compute_cfi()] and related functions) is
+deprecated as of version 0.2.0. It averaged statistics that, under OLS,
+share the same test information. `sens_report()` was renamed
+[fragility_report()] to avoid masking `confoundvis::sens_report()`.
 }
 
 \section{Supported sensitivity frameworks}{
@@ -49,10 +49,10 @@ The CFI combines evidence from up to four sensitivity components:
 
 \section{Relationship to confoundvis}{
 
-\pkg{confoundvis} (Hait, 2026) provides visualization tools for sensitivity
-analysis. \pkg{causalfrag} provides the unified fragility scoring,
-interpretation, and reporting layer that optionally uses \pkg{confoundvis}
-graphics as part of the workflow.
+\pkg{confoundvis} provides visualization tools for sensitivity analysis.
+\pkg{causalfrag} provides the multi-framework runner, the crosswalk,
+per-framework classification and reporting, and can use \pkg{confoundvis}
+graphics.
 }
 
 \references{
@@ -71,8 +71,8 @@ Medicine}, 167(4), 268--274. \doi{10.7326/M16-2607}
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/causalfragility-lab/causalfrag}
-  \item Report bugs at \url{https://github.com/causalfragility-lab/causalfrag/issues}
+  \item \url{https://github.com/subirhait/causalfrag}
+  \item Report bugs at \url{https://github.com/subirhait/causalfrag/issues}
 }
 
 }

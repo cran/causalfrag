@@ -28,7 +28,7 @@ analysis design type. The detected design determines which sensitivity
 frameworks are run by `run_sensitivity()`.
 
 Users can always override the detected design manually via the `design`
-argument in `sens_report()` or `run_sensitivity()`.
+argument in `fragility_report()` or `run_sensitivity()`.
 }
 \examples{
 fit <- lm(mpg ~ am + wt + hp, data = mtcars)

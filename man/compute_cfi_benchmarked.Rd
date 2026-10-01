@@ -35,6 +35,11 @@ of a named covariate with treatment and outcome.
 This answers: "Would an omitted confounder need to be stronger than
 \code{benchmark_covariate} to overturn the conclusion?"
 }
+\section{Deprecated}{
+
+Deprecated in causalfrag 0.2.0; see [crosswalk()].
+}
+
 \examples{
 \donttest{
 if (requireNamespace("sensemakr", quietly = TRUE)) {

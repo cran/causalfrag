@@ -47,8 +47,11 @@
 #' }
 #' }
 #'
+#' @section Deprecated:
+#' Deprecated in causalfrag 0.2.0; see [crosswalk()].
 #' @export
 compute_cfi_weighted <- function(x, weights = "balanced") {
+  .deprecate_cfi("compute_cfi_weighted")
 
   if (!is_sens_results(x)) {
     rlang::abort("`x` must be a `sens_results` object.")
@@ -103,10 +106,13 @@ compute_cfi_weighted <- function(x, weights = "balanced") {
 #' }
 #' }
 #'
+#' @section Deprecated:
+#' Deprecated in causalfrag 0.2.0; see [crosswalk()].
 #' @export
 compute_cfi_benchmarked <- function(x,
                                     benchmark_covariate,
                                     kd = 1) {
+  .deprecate_cfi("compute_cfi_benchmarked")
 
   if (!is_sens_results(x)) {
     rlang::abort("`x` must be a `sens_results` object.")
@@ -257,8 +263,11 @@ compute_cfi_benchmarked <- function(x,
 #' }
 #' }
 #'
+#' @section Deprecated:
+#' Deprecated in causalfrag 0.2.0; see [crosswalk()].
 #' @export
 compare_cfi <- function(...) {
+  .deprecate_cfi("compare_cfi")
 
   args <- list(...)
 

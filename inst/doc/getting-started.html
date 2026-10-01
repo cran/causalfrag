@@ -343,97 +343,121 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <div id="overview" class="section level2">
 <h2>Overview</h2>
-<p><code>causalfrag</code> provides an AI-assisted interpretation and
-reporting layer over established sensitivity analysis tools for
-unmeasured confounding in observational studies.</p>
-<blockquote>
-<p><strong>Important</strong>: Statistical results are always computed
-by transparent R functions. The LLM assists only in translating those
-outputs into plain language. The package works fully <strong>offline
-without an API key</strong>.</p>
-</blockquote>
+<p><code>causalfrag</code> runs sensitivity analyses for unmeasured
+confounding across several frameworks, classifies and interprets the
+results, and writes structured reports. Statistical results always come
+from transparent R functions; an optional language model only rephrases
+template text, and the package works fully offline.</p>
 </div>
-<div id="basic-workflow" class="section level2">
-<h2>Basic workflow</h2>
+<div id="the-ols-crosswalk" class="section level2">
+<h2>The OLS crosswalk</h2>
+<p>Several widely reported sensitivity statistics are computed from the
+same two numbers. Under ordinary least squares with model-based standard
+errors, the point and inference Robustness Values (Cinelli and Hazlett,
+2020), the conditional ITCV (Frank, 2000) and the RIR percentage (Frank
+et al., 2013) are all functions of the focal |t| and the residual
+degrees of freedom. Reporting them together is useful, but their
+agreement is largely fixed by construction and should not be described
+as several methods independently corroborating a conclusion.
+<code>crosswalk()</code> makes that explicit.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(causalfrag)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co"># 1. Fit your model</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> am <span class="sc">+</span> wt <span class="sc">+</span> hp, <span class="at">data =</span> mtcars)</span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co"># 2. Run the full sensitivity pipeline</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">sens_report</span>(</span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="at">model     =</span> fit,</span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  <span class="at">treatment =</span> <span class="st">&quot;am&quot;</span>,</span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>  <span class="at">data      =</span> mtcars</span>
-<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>)</span>
-<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co"># 3. Print the structured results + fragility flag</span></span>
-<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="fu">print</span>(result)</span>
-<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a></span>
-<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co"># 4. Access the plain-language narrative</span></span>
-<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="fu">cat</span>(result<span class="sc">$</span>narrative)</span></code></pre></div>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> am <span class="sc">+</span> wt <span class="sc">+</span> hp, <span class="at">data =</span> mtcars)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">crosswalk</span>(fit, <span class="at">treatment =</span> <span class="st">&quot;am&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; ── OLS crosswalk: statistics determined by |t| and df ──</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;   t for &#39;am&#39; = 1.5139, residual df = 28, alpha = 0.05</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;   Statistic                           Value   Target</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;   Partial correlation r              0.2751   effect size</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt;   Robustness Value (point)           0.2481   point estimate to zero</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt;   Robustness Value (inference)       0.0000   loss of significance</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt;   Conditional ITCV                  -0.1345   loss of significance</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt;   RIR (percent)                      -35.3%   loss of significance</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt; ℹ All five values are functions of the same |t| and df. Agreement among them is largely fixed by construction and is not independent corroboration.</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt; ! The estimate is not significant at this alpha; ITCV and RIR then describe the change needed to reach significance.</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt; ℹ E-values, Oster&#39;s delta and benchmark bounds use additional information and are outside this crosswalk.</span></span></code></pre></div>
+<p><code>crosswalk()</code> also accepts a t statistic and degrees of
+freedom directly:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">crosswalk</span>(<span class="fl">4.2228</span>, <span class="at">df =</span> <span class="dv">5668</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; ── OLS crosswalk: statistics determined by |t| and df ──</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;   t = 4.2228, residual df = 5668, alpha = 0.05</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;   Statistic                           Value   Target</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;   Partial correlation r              0.0560   effect size</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;   Robustness Value (point)           0.0545   point estimate to zero</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;   Robustness Value (inference)       0.0296   loss of significance</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt;   Conditional ITCV                   0.0308   loss of significance</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt;   RIR (percent)                       53.6%   loss of significance</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;   RIR as cases: about 3038 of 5670 observations would need to be replaced.</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; ℹ All five values are functions of the same |t| and df. Agreement among them is largely fixed by construction and is not independent corroboration.</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; ℹ E-values, Oster&#39;s delta and benchmark bounds use additional information and are outside this crosswalk.</span></span></code></pre></div>
+<p>Just above the conventional significance threshold there is a narrow
+band in which ITCV and RIR are already positive while the inference
+Robustness Value is still zero, because the two conventions use slightly
+different degrees of freedom in their critical values.
+<code>crosswalk()</code> flags it:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">crosswalk</span>(<span class="fl">1.972</span>, <span class="at">df =</span> <span class="dv">244</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; ── OLS crosswalk: statistics determined by |t| and df ──</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;   t = 1.972, residual df = 244, alpha = 0.05</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt;   Statistic                           Value   Target</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt;   Partial correlation r              0.1253   effect size</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt;   Robustness Value (point)           0.1185   point estimate to zero</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;   Robustness Value (inference)       0.0000   loss of significance</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;   Conditional ITCV                   0.0002   loss of significance</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;   RIR (percent)                        0.1%   loss of significance</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt;   RIR as cases: about 0 of 246 observations would need to be replaced.</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; ℹ All five values are functions of the same |t| and df. Agreement among them is largely fixed by construction and is not independent corroboration.</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; ! Boundary band: |t| lies between 1.9697 and 1.9738, so ITCV and RIR are positive while the inference Robustness Value is still zero. The two conventions use different degrees of freedom in their critical values.</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; ℹ E-values, Oster&#39;s delta and benchmark bounds use additional information and are outside this crosswalk.</span></span></code></pre></div>
+<p>E-values, Oster’s delta and benchmark-based bounds use information
+beyond |t| and the degrees of freedom and are outside the crosswalk.</p>
 </div>
-<div id="step-by-step" class="section level2">
-<h2>Step by step</h2>
-<p>You can also run each step individually:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(causalfrag)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(mpg <span class="sc">~</span> am <span class="sc">+</span> wt <span class="sc">+</span> hp, <span class="at">data =</span> mtcars)</span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co"># Step 1: detect the design</span></span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>design <span class="ot">&lt;-</span> <span class="fu">detect_design</span>(fit)</span>
-<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co"># Step 2: run sensitivity analysis</span></span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">run_sensitivity</span>(fit, <span class="at">treatment =</span> <span class="st">&quot;am&quot;</span>, <span class="at">data =</span> mtcars, <span class="at">design =</span> design)</span>
-<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co"># Step 3: flag fragility</span></span>
-<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">flag_fragility</span>(res)</span>
-<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co"># Step 4: interpret (uses LLM if configured, template otherwise)</span></span>
-<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">interpret_sensitivity</span>(res)</span>
-<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a></span>
-<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co"># Step 5: visualize (uses confoundvis if installed)</span></span>
-<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="fu">plot</span>(res)</span>
-<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co"># Step 6: generate a report paragraph</span></span>
-<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">generate_report</span>(res))</span></code></pre></div>
+<div id="running-the-frameworks" class="section level2">
+<h2>Running the frameworks</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">fragility_report</span>(<span class="at">model =</span> fit, <span class="at">treatment =</span> <span class="st">&quot;am&quot;</span>, <span class="at">data =</span> mtcars)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">print</span>(result)        <span class="co"># includes the crosswalk for lm fits</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">cat</span>(result<span class="sc">$</span>narrative)</span></code></pre></div>
+<p>Or step by step:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">run_sensitivity</span>(fit, <span class="at">treatment =</span> <span class="st">&quot;am&quot;</span>, <span class="at">data =</span> mtcars)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">flag_fragility</span>(res)          <span class="co"># per-framework classification</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">interpret_sensitivity</span>(res)   <span class="co"># template narrative (or LLM if configured)</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">generate_report</span>(res))</span></code></pre></div>
 </div>
-<div id="configuring-an-llm-provider" class="section level2">
-<h2>Configuring an LLM provider</h2>
-<p>By default the package uses template-based narratives. To enable
-AI-assisted interpretation, configure a provider once per session:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Anthropic (key from ANTHROPIC_API_KEY environment variable)</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">use_llm_provider</span>(<span class="st">&quot;anthropic&quot;</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># OpenAI</span></span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">use_llm_provider</span>(<span class="st">&quot;openai&quot;</span>)</span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co"># Disable explicitly</span></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">use_llm_provider</span>(<span class="st">&quot;none&quot;</span>)</span></code></pre></div>
-</div>
-<div id="relationship-to-confoundvis" class="section level2">
-<h2>Relationship to confoundvis</h2>
-<p><code>confoundvis</code> (Hait, 2026) provides visualization tools
-for sensitivity analysis. <code>causalfrag</code> provides an
-AI-assisted interpretation and reporting layer that can optionally use
-<code>confoundvis</code> graphics as part of a broader causal
-sensitivity workflow.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Visualize with confoundvis (if installed)</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">visualize_sensitivity</span>(res, <span class="at">engine =</span> <span class="st">&quot;confoundvis&quot;</span>)</span></code></pre></div>
+<div id="deprecated-the-causal-fragility-index" class="section level2">
+<h2>Deprecated: the Causal Fragility Index</h2>
+<p>Earlier versions combined these statistics into a 0–100 Causal
+Fragility Index. Because most of its components share the same test
+information, the composite counted that information several times. The
+CFI functions are deprecated as of version 0.2.0 and will be removed;
+use <code>crosswalk()</code> and the per-framework classifications
+instead.</p>
+<p><code>sens_report()</code> was renamed
+<code>fragility_report()</code> so that it no longer masks
+<code>confoundvis::sens_report()</code>.</p>
 </div>
 <div id="references" class="section level2">
 <h2>References</h2>
-<p>Frank, K. A. (2000). Impact of a confounding variable on the
-inference of a regression coefficient. <em>Sociological Methods &amp;
-Research</em>, 29(2), 147–194.</p>
 <p>Cinelli, C., &amp; Hazlett, C. (2020). Making sense of sensitivity:
 Extending omitted variable bias. <em>Journal of the Royal Statistical
 Society: Series B</em>, 82(1), 39–67.</p>
+<p>Frank, K. A. (2000). Impact of a confounding variable on a regression
+coefficient. <em>Sociological Methods &amp; Research</em>, 29(2),
+147–194.</p>
+<p>Frank, K. A., Maroulis, S. J., Duong, M. Q., &amp; Kelcey, B. M.
+(2013). What would it take to change an inference? Using Rubin’s causal
+model to interpret the robustness of causal inferences. <em>Educational
+Evaluation and Policy Analysis</em>, 35(4), 437–460.</p>
 <p>VanderWeele, T. J., &amp; Ding, P. (2017). Sensitivity analysis in
 observational research: Introducing the E-value. <em>Annals of Internal
 Medicine</em>, 167(4), 268–274.</p>
-<p>Hait, S. (2026). confoundvis: Visualization tools for sensitivity
-analysis of unmeasured confounding. R package version 0.1.0.</p>
 </div>
 
 

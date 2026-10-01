@@ -13,7 +13,8 @@ new_sens_results(
   fragility = NULL,
   narrative = NULL,
   llm_used = FALSE,
-  call = NULL
+  call = NULL,
+  crosswalk = NULL
 )
 }
 \arguments{
@@ -35,6 +36,8 @@ new_sens_results(
 \item{llm_used}{Logical. Whether an LLM was used for narrative generation.}
 
 \item{call}{The matched call.}
+
+\item{crosswalk}{Optional `cf_crosswalk` object from [crosswalk()].}
 }
 \value{
 An object of class \code{sens_results}.

@@ -21,6 +21,11 @@ Produces a side-by-side comparison table of CFI scores and fragility
 classifications across two or more \code{sens_results} objects. Useful
 for comparing policy interventions or treatment arms.
 }
+\section{Deprecated}{
+
+Deprecated in causalfrag 0.2.0; see [crosswalk()].
+}
+
 \examples{
 \donttest{
 if (requireNamespace("sensemakr", quietly = TRUE)) {

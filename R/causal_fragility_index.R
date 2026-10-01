@@ -58,8 +58,11 @@
 #' print_cfi(res)
 #' }
 #'
+#' @section Deprecated:
+#' Deprecated in causalfrag 0.2.0; see [crosswalk()].
 #' @export
 compute_cfi <- function(x, weights = NULL) {
+  .deprecate_cfi("compute_cfi")
 
   if (!is_sens_results(x)) {
     rlang::abort("`x` must be a `sens_results` object.")
@@ -112,8 +115,11 @@ compute_cfi <- function(x, weights = NULL) {
 #' @param ... Further arguments (unused).
 #'
 #' @return Invisibly returns \code{x}.
+#' @section Deprecated:
+#' Deprecated in causalfrag 0.2.0; see [crosswalk()].
 #' @export
 print_cfi <- function(x, ...) {
+  .deprecate_cfi("print_cfi")
 
   if (is.null(x$cfi)) {
     rlang::abort("CFI not computed. Run `compute_cfi()` first.")
@@ -240,3 +246,21 @@ print_cfi <- function(x, ...) {
     nm
   )
 }
+
+
+.deprecate_cfi <- function(fn) {
+  rlang::warn(
+    paste0(
+      "`", fn, "()` is deprecated as of causalfrag 0.2.0 and will be removed ",
+      "in a future release. The Causal Fragility Index averages statistics ",
+      "that, under OLS, are functions of the same |t| and degrees of freedom, ",
+      "so the composite counts the same test information several times. ",
+      "Use `crosswalk()` to report these statistics together with that ",
+      "dependence made explicit."
+    ),
+    .frequency = "once",
+    .frequency_id = paste0("causalfrag_deprecate_", fn),
+    class = "lifecycle_warning_deprecated"
+  )
+}
+

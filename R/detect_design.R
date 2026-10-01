@@ -6,7 +6,7 @@
 #' frameworks are run by `run_sensitivity()`.
 #'
 #' Users can always override the detected design manually via the `design`
-#' argument in `sens_report()` or `run_sensitivity()`.
+#' argument in `fragility_report()` or `run_sensitivity()`.
 #'
 #' @param model A fitted model object. Supported classes:
 #'   \itemize{
@@ -39,7 +39,7 @@ detect_design <- function(model, verbose = TRUE) {
     if (design == "unknown") {
       cli::cli_alert_warning(
         "Design could not be detected automatically. \\
-         Set `design` manually in `sens_report()` or `run_sensitivity()`."
+         Set `design` manually in `fragility_report()` or `run_sensitivity()`."
       )
     }
   }

@@ -18,3 +18,8 @@ Invisibly returns \code{x}.
 Displays a formatted summary of the CFI score, component breakdown,
 and interpretation. Call after \code{compute_cfi()}.
 }
+\section{Deprecated}{
+
+Deprecated in causalfrag 0.2.0; see [crosswalk()].
+}
+

@@ -15,6 +15,12 @@
 #'   Highly fragile     \tab < 0.01       \tab Minimal confounding overturns result \cr
 #' }
 #'
+#' @section Interpreting the labels:
+#' The labels are descriptive conventions, not judgments that a result is or
+#' is not credible. There is no universal threshold for robustness; compare
+#' the required confounding with substantive knowledge and observed
+#' benchmarks for the application at hand.
+#'
 #' @param x A \code{sens_results} object from \code{run_sensitivity()}.
 #' @param thresholds Optional named list to override default thresholds.
 #'
@@ -101,12 +107,6 @@ flag_fragility <- function(x, thresholds = NULL) {
 
   x$fragility <- fragility
 
-  # automatically compute CFI if all components available
-  x <- tryCatch(
-    compute_cfi(x),
-    error = function(e) x   # silently skip if not enough data
-  )
-
   x
 }
 
@@ -117,12 +117,12 @@ flag_fragility <- function(x, thresholds = NULL) {
 
 #' @keywords internal
 .classify_rv <- function(rv) {
-  # Thresholds aligned with simulation-validated CFI zones
+  # Thresholds as documented in flag_fragility()
   if (is.na(rv))   return(NA_character_)
-  if (rv >= 0.25)  return("Robust")
-  if (rv >= 0.12)  return("Moderately robust")
-  if (rv >= 0.06)  return("Caution")
-  if (rv >= 0.02)  return("Fragile")
+  if (rv >= 0.20)  return("Highly stable")
+  if (rv >= 0.10)  return("Stable")
+  if (rv >= 0.05)  return("Moderately fragile")
+  if (rv >= 0.01)  return("Fragile")
   return("Highly fragile")
 }
 

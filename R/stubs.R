@@ -15,6 +15,9 @@
 #' Run the full sensitivity analysis pipeline
 #'
 #' @description
+#' Renamed from `sens_report()` in causalfrag 0.2.0 to avoid masking
+#' `confoundvis::sens_report()` when both packages are attached.
+#'
 #' The main user-facing function. It runs the available sensitivity-analysis
 #' frameworks, classifies fragility, creates a narrative interpretation, and
 #' optionally draws a sensitivity plot when a supported plotting object is
@@ -33,7 +36,7 @@
 #' @param ... Additional arguments passed to `run_sensitivity()`.
 #'
 #' @return A `sens_results` object containing the framework-specific numeric
-#'   results, fragility classifications, composite index when computable, and
+#'   results, fragility classifications, the OLS crosswalk when available, and
 #'   narrative interpretation. When `plot = TRUE`, a plot may also be produced
 #'   as a side effect.
 #'
@@ -43,7 +46,7 @@
 #'   data("darfur", package = "sensemakr")
 #'   fit <- lm(peacefactor ~ directlyharmed + age + female + village,
 #'             data = darfur)
-#'   result <- sens_report(
+#'   result <- fragility_report(
 #'     fit,
 #'     treatment = "directlyharmed",
 #'     data = darfur,
@@ -55,7 +58,7 @@
 #' }
 #'
 #' @export
-sens_report <- function(model, treatment, data, design = NULL,
+fragility_report <- function(model, treatment, data, design = NULL,
                         narrative = "standard", plot = TRUE, ...) {
   narrative <- match.arg(
     narrative,

@@ -15,6 +15,7 @@
 #' @param narrative Character. Plain-language interpretation.
 #' @param llm_used Logical. Whether an LLM was used for narrative generation.
 #' @param call The matched call.
+#' @param crosswalk Optional `cf_crosswalk` object from [crosswalk()].
 #'
 #' @return An object of class \code{sens_results}.
 #'
@@ -40,7 +41,8 @@ new_sens_results <- function(design,
                              fragility = NULL,
                              narrative = NULL,
                              llm_used  = FALSE,
-                             call      = NULL) {
+                             call      = NULL,
+                             crosswalk = NULL) {
 
   valid_designs <- c("regression", "matched", "iv", "survival", "unknown")
   if (!design %in% valid_designs) {
@@ -69,6 +71,7 @@ new_sens_results <- function(design,
       narrative  = narrative,
       llm_used   = llm_used,
       call       = call,
+      crosswalk  = crosswalk,
       timestamp  = Sys.time()
     ),
     class = "sens_results"
@@ -121,7 +124,19 @@ print.sens_results <- function(x, ...) {
 
   cat("\n")
 
-  if (!is.null(x$fragility)) {
+  if (!is.null(x$crosswalk)) {
+    cw <- x$crosswalk
+    cli::cli_h2("Shared-information statistics (|t| = {round(abs(cw$t), 3)}, df = {cw$df})")
+    cat(sprintf("  RV (point) %.4f | RV (inference) %.4f | ITCV %.4f | RIR %.1f%%\n",
+                cw$rv, cw$rv_alpha, cw$itcv, cw$rir_pct))
+    cli::cli_alert_info("These four are functions of the same |t| and df; their agreement is not independent corroboration. See crosswalk().")
+    if (isTRUE(cw$boundary_band)) {
+      cli::cli_alert_warning("Boundary band: ITCV and RIR are positive while the inference RV is still zero.")
+    }
+    cat("\n")
+  }
+
+  if (is.list(x$fragility)) {
     cli::cli_h2("Fragility")
     if (!is.null(x$fragility$point)) {
       .print_fragility_line("Point estimate", x$fragility$point,
@@ -145,7 +160,7 @@ print.sens_results <- function(x, ...) {
     empty     <- bar_width - filled
     bar       <- paste0("[", paste(rep("=", filled), collapse = ""),
                         paste(rep(" ", empty), collapse = ""), "]")
-    cli::cli_h2("Causal Fragility Index (CFI)")
+    cli::cli_h2("Causal Fragility Index (CFI, deprecated)")
     cat(sprintf("  Score:  %5.1f / 100  %s  [%s]\n\n",
                 cfi$score, bar, cfi$label))
     for (nm in names(cfi$components)) {

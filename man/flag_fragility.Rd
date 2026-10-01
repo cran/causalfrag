@@ -33,6 +33,14 @@ significance, where supported by the framework.
 }
 }
 
+\section{Interpreting the labels}{
+
+The labels are descriptive conventions, not judgments that a result is or
+is not credible. There is no universal threshold for robustness; compare
+the required confounding with substantive knowledge and observed
+benchmarks for the application at hand.
+}
+
 \examples{
 \donttest{
 res <- new_sens_results(

@@ -8,112 +8,94 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>"
-)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
 ## Overview
 
-`causalfrag` provides an AI-assisted interpretation and reporting layer
-over established sensitivity analysis tools for unmeasured confounding in
-observational studies.
+`causalfrag` runs sensitivity analyses for unmeasured confounding across
+several frameworks, classifies and interprets the results, and writes
+structured reports. Statistical results always come from transparent R
+functions; an optional language model only rephrases template text, and the
+package works fully offline.
 
-> **Important**: Statistical results are always computed by transparent R
-> functions. The LLM assists only in translating those outputs into plain
-> language. The package works fully **offline without an API key**.
+## The OLS crosswalk
 
-## Basic workflow
+Several widely reported sensitivity statistics are computed from the same
+two numbers. Under ordinary least squares with model-based standard errors,
+the point and inference Robustness Values (Cinelli and Hazlett, 2020), the
+conditional ITCV (Frank, 2000) and the RIR percentage (Frank et al., 2013)
+are all functions of the focal |t| and the residual degrees of freedom.
+Reporting them together is useful, but their agreement is largely fixed by
+construction and should not be described as several methods independently
+corroborating a conclusion. `crosswalk()` makes that explicit.
+
+```{r crosswalk}
+library(causalfrag)
+fit <- lm(mpg ~ am + wt + hp, data = mtcars)
+crosswalk(fit, treatment = "am")
+```
+
+`crosswalk()` also accepts a t statistic and degrees of freedom directly:
+
+```{r crosswalk-t}
+crosswalk(4.2228, df = 5668)
+```
+
+Just above the conventional significance threshold there is a narrow band in
+which ITCV and RIR are already positive while the inference Robustness Value
+is still zero, because the two conventions use slightly different degrees of
+freedom in their critical values. `crosswalk()` flags it:
+
+```{r band}
+crosswalk(1.972, df = 244)
+```
+
+E-values, Oster's delta and benchmark-based bounds use information beyond
+|t| and the degrees of freedom and are outside the crosswalk.
+
+## Running the frameworks
 
 ```{r basic, eval = FALSE}
-library(causalfrag)
-
-# 1. Fit your model
-fit <- lm(mpg ~ am + wt + hp, data = mtcars)
-
-# 2. Run the full sensitivity pipeline
-result <- sens_report(
-  model     = fit,
-  treatment = "am",
-  data      = mtcars
-)
-
-# 3. Print the structured results + fragility flag
-print(result)
-
-# 4. Access the plain-language narrative
+result <- fragility_report(model = fit, treatment = "am", data = mtcars)
+print(result)        # includes the crosswalk for lm fits
 cat(result$narrative)
 ```
 
-## Step by step
-
-You can also run each step individually:
+Or step by step:
 
 ```{r stepwise, eval = FALSE}
-library(causalfrag)
-
-fit <- lm(mpg ~ am + wt + hp, data = mtcars)
-
-# Step 1: detect the design
-design <- detect_design(fit)
-
-# Step 2: run sensitivity analysis
-res <- run_sensitivity(fit, treatment = "am", data = mtcars, design = design)
-
-# Step 3: flag fragility
-res <- flag_fragility(res)
-
-# Step 4: interpret (uses LLM if configured, template otherwise)
-res <- interpret_sensitivity(res)
-
-# Step 5: visualize (uses confoundvis if installed)
-plot(res)
-
-# Step 6: generate a report paragraph
+res <- run_sensitivity(fit, treatment = "am", data = mtcars)
+res <- flag_fragility(res)          # per-framework classification
+res <- interpret_sensitivity(res)   # template narrative (or LLM if configured)
 cat(generate_report(res))
 ```
 
-## Configuring an LLM provider
+## Deprecated: the Causal Fragility Index
 
-By default the package uses template-based narratives. To enable AI-assisted
-interpretation, configure a provider once per session:
+Earlier versions combined these statistics into a 0--100 Causal Fragility
+Index. Because most of its components share the same test information, the
+composite counted that information several times. The CFI functions are
+deprecated as of version 0.2.0 and will be removed; use `crosswalk()` and the
+per-framework classifications instead.
 
-```{r llm, eval = FALSE}
-# Anthropic (key from ANTHROPIC_API_KEY environment variable)
-use_llm_provider("anthropic")
-
-# OpenAI
-use_llm_provider("openai")
-
-# Disable explicitly
-use_llm_provider("none")
-```
-
-## Relationship to confoundvis
-
-`confoundvis` (Hait, 2026) provides visualization tools for sensitivity
-analysis. `causalfrag` provides an AI-assisted interpretation and reporting
-layer that can optionally use `confoundvis` graphics as part of a broader
-causal sensitivity workflow.
-
-```{r confoundvis, eval = FALSE}
-# Visualize with confoundvis (if installed)
-visualize_sensitivity(res, engine = "confoundvis")
-```
+`sens_report()` was renamed `fragility_report()` so that it no longer masks
+`confoundvis::sens_report()`.
 
 ## References
-
-Frank, K. A. (2000). Impact of a confounding variable on the inference of a
-regression coefficient. *Sociological Methods & Research*, 29(2), 147--194.
 
 Cinelli, C., & Hazlett, C. (2020). Making sense of sensitivity: Extending
 omitted variable bias. *Journal of the Royal Statistical Society: Series B*,
 82(1), 39--67.
 
+Frank, K. A. (2000). Impact of a confounding variable on a regression
+coefficient. *Sociological Methods & Research*, 29(2), 147--194.
+
+Frank, K. A., Maroulis, S. J., Duong, M. Q., & Kelcey, B. M. (2013). What
+would it take to change an inference? Using Rubin's causal model to interpret
+the robustness of causal inferences. *Educational Evaluation and Policy
+Analysis*, 35(4), 437--460.
+
 VanderWeele, T. J., & Ding, P. (2017). Sensitivity analysis in observational
 research: Introducing the E-value. *Annals of Internal Medicine*, 167(4),
 268--274.
-
-Hait, S. (2026). confoundvis: Visualization tools for sensitivity analysis
-of unmeasured confounding. R package version 0.1.0.

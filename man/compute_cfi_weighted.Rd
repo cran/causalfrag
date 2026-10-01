@@ -40,6 +40,11 @@ Presets are transparent defaults, not discipline-specific claims.
 }
 }
 
+\section{Deprecated}{
+
+Deprecated in causalfrag 0.2.0; see [crosswalk()].
+}
+
 \examples{
 \donttest{
 if (requireNamespace("sensemakr", quietly = TRUE)) {

@@ -54,6 +54,11 @@ confounding.
 }
 }
 
+\section{Deprecated}{
+
+Deprecated in causalfrag 0.2.0; see [crosswalk()].
+}
+
 \examples{
 \donttest{
 res <- new_sens_results(
