@@ -1,8 +1,8 @@
 Package: causalfrag
 Type: Package
 Title: Cross-Framework Sensitivity Analysis with an OLS Crosswalk
-Version: 0.2.0
-Date: 2026-10-01
+Version: 0.2.1
+Date: 2026-10-27
 Authors@R: 
     person("Subir", "Hait",
            email = "haitsubi@msu.edu",
@@ -34,10 +34,10 @@ Suggests: httr2 (>= 1.0.0), confoundvis (>= 0.1.0), sensemakr (>=
         3.0.0), withr (>= 2.5.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.1
 NeedsCompilation: no
-Packaged: 2026-10-01 16:15:40 UTC; subir
+Packaged: 2026-10-27 02:20:19 UTC; subir
 Author: Subir Hait [aut, cre] (ORCID: <https://orcid.org/0009-0004-9871-9677>)
 Maintainer: Subir Hait <haitsubi@msu.edu>
 Repository: CRAN
-Date/Publication: 2026-10-01 21:40:16 UTC
+Date/Publication: 2026-10-27 03:20:02 UTC

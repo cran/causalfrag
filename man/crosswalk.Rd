@@ -24,7 +24,9 @@ a numeric \eqn{t} statistic (in which case `df` is required).}
 \item{df}{Residual degrees of freedom (numeric method).}
 
 \item{n}{Optional number of observations, used to express RIR as a count
-of cases (numeric method). Defaults to `df + 2`.}
+of cases (numeric method). The count is not reported unless `n` is
+supplied, because it requires information beyond \eqn{|t|} and
+\eqn{\nu}. The `lm` method uses `nobs()`.}
 
 \item{alpha}{Two-sided significance level. Default 0.05.}
 
@@ -34,7 +36,9 @@ of cases (numeric method). Defaults to `df + 2`.}
 \value{
 An object of class `cf_crosswalk`: a list with the inputs (`t`,
   `df`, `n`, `alpha`), the partial correlation `r`, the critical values,
-  `rv`, `rv_alpha`, `itcv`, `rir_pct`, `rir_n`, the logical flag
+  `rv`, `rv_alpha`, `rv_alpha_branch` (`"zero"`, `"ordinary"` or
+  `"extreme"`), `itcv`, `rir_pct`, `rir_n` (`NA` when `n` is not known),
+  the logical flag
   `boundary_band`, and a data frame `table` summarising each statistic and
   the information it uses.
 }
@@ -51,9 +55,14 @@ by construction and is not independent corroboration.
 }
 \details{
 With \eqn{f = |t|/\sqrt{\nu}}, the point Robustness Value is
-\eqn{RV = \{\sqrt{f^4 + 4f^2} - f^2\}/2}. The inference Robustness Value
-replaces \eqn{f} by \eqn{f - t^*_{\nu-1}/\sqrt{\nu - 1}} (zero when that is
-not positive), following the \pkg{sensemakr} convention. The partial
+\eqn{RV = \{\sqrt{f^4 + 4f^2} - f^2\}/2}. For the inference Robustness
+Value, let \eqn{g = t^*_{\nu-1}/\sqrt{\nu - 1}}. It is zero when
+\eqn{f \le g}; it applies the same formula to \eqn{f - g} when
+\eqn{g < f \le 1/g}; and when \eqn{f > 1/g} it is the extreme robustness
+value \eqn{(f^2 - g^2)/(1 + f^2)}. This is the full definition used by
+\code{sensemakr::robustness_value()} (version 0.1.6); the extreme branch
+arises only for very large \eqn{|t|} relative to \eqn{\nu}. The returned
+element \code{rv_alpha_branch} records which branch applies. The partial
 correlation is \eqn{r = t/\sqrt{t^2 + \nu}}, the critical correlation is
 \eqn{r^\# = c/\sqrt{c^2 + \nu}} with \eqn{c = t^*_{\nu}}, the conditional
 ITCV is \eqn{(|r| - r^\#)/(1 - r^\#)}, and the RIR percentage is
@@ -73,6 +82,9 @@ beyond \eqn{|t|} and \eqn{\nu} and are outside the crosswalk.
 \examples{
 # From a t statistic and residual degrees of freedom
 crosswalk(4.2228, df = 5668)
+
+# Supplying n adds the RIR as a count of cases
+crosswalk(4.18, df = 783, n = 1276)
 
 # From a fitted model
 fit <- lm(mpg ~ am + wt + hp, data = mtcars)

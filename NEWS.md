@@ -1,3 +1,31 @@
+# causalfrag 0.2.1
+
+## Bug fixes
+
+* `crosswalk()` now computes the inference Robustness Value with the full
+  definition used by `sensemakr::robustness_value()`: zero when f <= g, the
+  ordinary formula applied to f - g when g < f <= 1/g, and the extreme
+  robustness value (f^2 - g^2) / (1 + f^2) when f > 1/g, where
+  f = |t| / sqrt(df) and g = t*_{df-1} / sqrt(df - 1). Version 0.2.0 used the
+  ordinary formula in the last case as well, which overstated the inference
+  RV for very large |t| relative to df (for example, 0.798 instead of 0.788
+  at t = 8, df = 10). Results in the ordinary branch, which covers typical
+  applications, are unchanged. The new element `rv_alpha_branch` records
+  which branch applies.
+
+## Changes
+
+* For a bare t statistic, `crosswalk()` no longer assumes n = df + 2. The RIR
+  is reported as a percentage, and as a number of cases only when `n` is
+  supplied. The `lm` method still uses `nobs()`.
+
+## Tests
+
+* New tests compare the point and inference Robustness Values with
+  `sensemakr::robustness_value()` over a grid of t statistics and degrees of
+  freedom that covers all three branches, and check continuity at the switch
+  between the ordinary and extreme branches.
+
 # causalfrag 0.2.0
 
 ## New

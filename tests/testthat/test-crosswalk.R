@@ -58,3 +58,50 @@ test_that("flag_fragility no longer computes the CFI", {
                                     r2yd_x = 0.02, estimate = 0.10)))
   expect_null(flag_fragility(res)$cfi)
 })
+
+test_that("inference RV uses the extreme branch when f > 1/g", {
+  cw <- crosswalk(8, df = 10)
+  g <- stats::qt(0.975, 9) / sqrt(9)
+  f <- 8 / sqrt(10)
+  expect_identical(cw$rv_alpha_branch, "extreme")
+  expect_equal(cw$rv_alpha, (f^2 - g^2) / (1 + f^2), tolerance = 1e-12)
+  expect_equal(cw$rv_alpha, 0.7880277, tolerance = 1e-6)
+  expect_identical(crosswalk(4.18, df = 783)$rv_alpha_branch, "ordinary")
+  expect_identical(crosswalk(1.972, df = 244)$rv_alpha_branch, "zero")
+})
+
+test_that("inference RV is continuous at the switch between branches", {
+  for (df in c(10, 20, 50)) {
+    g <- stats::qt(0.975, df - 1) / sqrt(df - 1)
+    t_switch <- sqrt(df) / g
+    below <- crosswalk(t_switch * (1 - 1e-9), df = df)$rv_alpha
+    above <- crosswalk(t_switch * (1 + 1e-9), df = df)$rv_alpha
+    expect_equal(below, 1 - g^2, tolerance = 1e-6)
+    expect_equal(above, 1 - g^2, tolerance = 1e-6)
+  }
+})
+
+test_that("point and inference RVs match sensemakr over a (t, df) grid", {
+  skip_if_not_installed("sensemakr", minimum_version = "0.1.6")
+  grid <- expand.grid(t = c(0.5, 1.5, 1.97, 2.1, 3, 4.18, 6, 8, 12, 25, 60, 150, 500),
+                      df = c(5, 10, 20, 50, 100, 783, 5000))
+  for (i in seq_len(nrow(grid))) {
+    t <- grid$t[i]; df <- grid$df[i]
+    cw <- crosswalk(t, df = df)
+    expect_equal(cw$rv, as.numeric(sensemakr::robustness_value(t, dof = df, alpha = 1)),
+                 tolerance = 1e-10, info = paste("t =", t, "df =", df))
+    expect_equal(cw$rv_alpha, as.numeric(sensemakr::robustness_value(t, dof = df, alpha = 0.05)),
+                 tolerance = 1e-10, info = paste("t =", t, "df =", df))
+  }
+})
+
+test_that("RIR case count needs n", {
+  cw <- crosswalk(4.18, df = 783)
+  expect_true(is.na(cw$rir_n))
+  expect_gt(cw$rir_pct, 0)
+  cw_n <- crosswalk(4.18, df = 783, n = 1276)
+  expect_equal(round(cw_n$rir_n), 677)
+  expect_error(crosswalk(4.18, df = 783, n = 500))
+  fit <- lm(mpg ~ am + wt + hp, data = mtcars)
+  expect_equal(crosswalk(fit, treatment = "am")$n, nobs(fit))
+})

@@ -1,11 +1,11 @@
-56eaf07e85365932773b7dc092bc30a1 *DESCRIPTION
+4e520b5cbd02ff0bae30493d923bd65a *DESCRIPTION
 33df13b43f819b193f0eca38d838a772 *LICENSE
-8e9794d0b1949f1192d3437cc43c3bb2 *NAMESPACE
-a1d05278850395b044ecb14258cb6609 *NEWS.md
+9707fa200d682b77f95ca7c226c49a28 *NAMESPACE
+8404301f135cdf589883d8614d96ff3a *NEWS.md
 c950ec27445835c5cb91ae89657e32bb *R/causal_fragility_index.R
 d01b00492cc7be232b4e8519409d8d43 *R/causalfrag-package.R
 be3a8e60b9b74b577ee292cdf3d3c2af *R/cfi_extensions.R
-749724cd08714d6008b320a1823ac3ff *R/crosswalk.R
+9a2143f5fc73ff86c3768302b8742dca *R/crosswalk.R
 ab135bec8e8dd8349caeadf1ff1eacaa *R/detect_design.R
 0f5a3b3312048f03619ea09a7127541b *R/extract_sensemakr.R
 2c24f8dc1b176b3796017a93b64d2984 *R/flag_fragility.R
@@ -19,7 +19,7 @@ a50756e689ecfc769ce8f48d8bc072ab *R/run_sensitivity.R
 9d086a8b39827e26c8997f86c91c714a *build/vignette.rds
 5eeaf5221f456043db686bc07047992a *inst/doc/getting-started.R
 c56880a8650e6fa974fe344b958fb28e *inst/doc/getting-started.Rmd
-2dd9061f828191126dca406821e45759 *inst/doc/getting-started.html
+e8b94d4b1418637a30e6871a2a290f6f *inst/doc/getting-started.html
 047d88047351d5f4fd817b84401324d7 *inst/prompts/interpret_evalue.txt
 e8a4f274ad26e1430411bf798f27948c *inst/prompts/interpret_itcv.txt
 b325485dff91d7103ea10a144cf688dc *inst/prompts/interpret_rosenbaum.txt
@@ -30,7 +30,7 @@ b1a6f13205a47e20eb9d0b84db0f38f9 *man/causalfrag-package.Rd
 d9a2f94706d594c096dec9f7e4e47918 *man/compute_cfi.Rd
 ee689c18f6bc4ac9844724bc6212a301 *man/compute_cfi_benchmarked.Rd
 fe134808e44c247b08fb65e3cd4b6b72 *man/compute_cfi_weighted.Rd
-7a08f13a5ba4829672bfdd04ca9df4e8 *man/crosswalk.Rd
+b60200eb471801ca946fc2c72b335029 *man/crosswalk.Rd
 deeacac8332f938936db8bad2b66b26a *man/detect_design.Rd
 3e1c3466860c8f418d6421f77df6f724 *man/dot-get_llm_config.Rd
 afa5240adb16db2f97af6f9b5abfa5a9 *man/dot-recommend_frameworks.Rd
@@ -49,7 +49,7 @@ be0339346ff80247c9efc5da3588c893 *man/plot.sens_results.Rd
 0edc96f019c65b5a43149fba011dc60a *man/use_llm_provider.Rd
 6964223a8e98900a8f8d7199380cb1e6 *man/visualize_sensitivity.Rd
 e1423592a0a18837cf4678c871cf6a04 *tests/testthat.R
-7ffea1d0066323fd5eadbd09f077bc85 *tests/testthat/test-crosswalk.R
+8bc048a72778dcc40e2cc9e34e6dfa9a *tests/testthat/test-crosswalk.R
 ffd30d886e9d265520f6a1cdd0bcf997 *tests/testthat/test-detect-and-flag.R
 f2b32ccd1ce2b47af4a44390f3e3ab8e *tests/testthat/test-run_sensitivity.R
 db156552ccf696ca734bf414a8d7eec9 *tests/testthat/test-sens_results.R
